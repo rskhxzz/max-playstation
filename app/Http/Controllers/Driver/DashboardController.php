@@ -88,17 +88,13 @@ class DashboardController extends Controller
             ->get();
 
         $myDeliveries = Booking::query()
-            ->where(
-                'driver_id',
-                $driverId
-            )
-            ->whereIn(
-                'booking_status',
-                [
-                    'on_delivery',
-                    'arrived',
-                ]
-            )
+            ->where('driver_id', $driverId)
+            ->whereIn('booking_status', [
+                'assigned',
+                'delivered',
+                'on_delivery',
+                'arrived',
+            ])
             ->with([
                 'customer',
                 'rentalPackage',
@@ -106,14 +102,13 @@ class DashboardController extends Controller
             ])
             ->orderByRaw(
                 "CASE
-                    WHEN booking_status = 'on_delivery' THEN 1
-                    WHEN booking_status = 'arrived' THEN 2
-                    ELSE 3
-                END"
+            WHEN booking_status IN ('assigned', 'delivered') THEN 1
+            WHEN booking_status = 'on_delivery' THEN 2
+            WHEN booking_status = 'arrived' THEN 3
+            ELSE 4
+        END"
             )
-            ->orderBy(
-                'rental_end_at'
-            )
+            ->orderBy('rental_end_at')
             ->get();
 
         $pickupReady = Booking::query()

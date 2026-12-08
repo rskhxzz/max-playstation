@@ -214,10 +214,8 @@ class BookingController extends Controller
         );
     }
 
-    public function assignDriver(
-        Request $request,
-        string $id
-    ) {
+    public function assignDriver(Request $request, string $id)
+    {
         $data = $request->validate([
             'driver_id' => [
                 'required',
@@ -231,155 +229,114 @@ class BookingController extends Controller
         ]);
 
         try {
-            DB::transaction(
-                function () use (
-                    $data,
-                    $id
-                ) {
-                    $booking =
-                        Booking::withoutGlobalScope(
-                            'not_deleted'
-                        )
-                        ->where(
-                            'id',
-                            $id
-                        )
-                        ->where(
-                            'is_deleted',
-                            false
-                        )
-                        ->where(
-                            'booking_status',
-                            'delivered'
-                        )
-                        ->lockForUpdate()
-                        ->first();
+            DB::transaction(function () use ($data, $id) {
+                $booking = Booking::withoutGlobalScope('not_deleted')
+                    ->where('id', $id)
+                    ->where('is_deleted', false)
+                    ->whereIn('booking_status', [
+                        'delivered',
+                        'assigned',
+                    ])
+                    ->lockForUpdate()
+                    ->first();
 
-                    if (!$booking) {
-                        throw new \RuntimeException(
-                            'Driver hanya dapat ditugaskan atau diganti pada pesanan yang siap diantar.'
-                        );
-                    }
-
-                    $driver = AuthUser::query()
-                        ->where(
-                            'id',
-                            $data['driver_id']
-                        )
-                        ->whereHas(
-                            'role',
-                            function ($query) {
-                                $query->whereRaw(
-                                    'LOWER(name) LIKE ?',
-                                    ['%driver%']
-                                );
-                            }
-                        )
-                        ->first();
-
-                    if (!$driver) {
-                        throw new \RuntimeException(
-                            'Akun yang dipilih bukan driver aktif yang valid.'
-                        );
-                    }
-
-                    $driverFee =
-                        (float) $booking->driver_fee;
-
-                    $companyFuelDeduction =
-                        (float) $booking->fuel_deduction;
-
-                    if ($driverFee <= 0) {
-                        $rate =
-                            $this->findRateByDistance(
-                                (float) $booking->distance_km
-                            );
-
-                        if (!$rate) {
-                            throw new \RuntimeException(
-                                'Tarif driver untuk jarak pesanan tidak ditemukan.'
-                            );
-                        }
-
-                        $driverFee =
-                            (float) $rate->driver_fee;
-
-                        $companyFuelDeduction =
-                            (float) $rate->company_fuel_deduction;
-                    }
-
-                    $fuelDeduction =
-                        $data['vehicle_type'] === 'company'
-                        ? $companyFuelDeduction
-                        : 0.0;
-
-                    $booking->driver_id =
-                        $driver->id;
-
-                    $booking->vehicle_type =
-                        $data['vehicle_type'];
-
-                    $booking->driver_fee =
-                        $driverFee;
-
-                    $booking->fuel_deduction =
-                        $fuelDeduction;
-
-                    $booking->driver_income =
-                        max(
-                            0,
-                            $driverFee - $fuelDeduction
-                        );
-
-                    $booking->driver_assigned_at =
-                        now();
-
-                    $booking->delivery_started_at =
-                        $booking->delivery_started_at
-                        ?? now();
-
-                    $booking->updated_by =
-                        auth('admin')->id();
-
-                    $booking->save();
+                if (!$booking) {
+                    throw new \RuntimeException(
+                        'Driver hanya dapat ditugaskan pada pesanan yang siap diantar dan belum mulai dikirim.'
+                    );
                 }
-            );
+
+                $driver = AuthUser::query()
+                    ->where('id', $data['driver_id'])
+                    ->whereHas('role', function ($query) {
+                        $query->whereRaw(
+                            'LOWER(name) LIKE ?',
+                            ['%driver%']
+                        );
+                    })
+                    ->first();
+
+                if (!$driver) {
+                    throw new \RuntimeException(
+                        'Akun yang dipilih bukan driver yang valid.'
+                    );
+                }
+
+                $driverFee = (float) $booking->driver_fee;
+                $companyFuelDeduction = (float) $booking->fuel_deduction;
+
+                $rate = null;
+
+                if (
+                    $driverFee <= 0 ||
+                    $data['vehicle_type'] === 'company'
+                ) {
+                    $rate = $this->findRateByDistance(
+                        (float) $booking->distance_km
+                    );
+                }
+
+                if ($driverFee <= 0) {
+                    if (!$rate) {
+                        throw new \RuntimeException(
+                            'Tarif driver untuk jarak pesanan tidak ditemukan.'
+                        );
+                    }
+
+                    $driverFee = (float) $rate->driver_fee;
+                }
+
+                if (
+                    $data['vehicle_type'] === 'company' &&
+                    $rate
+                ) {
+                    $companyFuelDeduction =
+                        (float) $rate->company_fuel_deduction;
+                }
+
+                $fuelDeduction =
+                    $data['vehicle_type'] === 'company'
+                    ? $companyFuelDeduction
+                    : 0.0;
+
+                $booking->driver_id = $driver->id;
+                $booking->vehicle_type = $data['vehicle_type'];
+                $booking->driver_fee = $driverFee;
+                $booking->fuel_deduction = $fuelDeduction;
+                $booking->driver_income = max(
+                    0,
+                    $driverFee - $fuelDeduction
+                );
+
+                $booking->driver_assigned_at = now();
+                $booking->delivery_started_at = null;
+                $booking->booking_status = 'assigned';
+                $booking->updated_by = auth('admin')->id();
+
+                $booking->save();
+            });
 
             return redirect()
-                ->route(
-                    'admin.bookings.show',
-                    $id
-                )
+                ->route('admin.bookings.show', $id)
                 ->with(
                     'success',
-                    'Driver berhasil ditugaskan atau diperbarui.'
+                    'Driver berhasil ditugaskan. Menunggu konfirmasi driver.'
                 );
-        } catch (
-            \RuntimeException $e
-        ) {
+        } catch (\RuntimeException $e) {
             return back()
                 ->withErrors([
                     'error' => $e->getMessage(),
                 ])
                 ->withInput();
-        } catch (
-            \Throwable $e
-        ) {
-            Log::error(
-                'Assign driver error',
-                [
-                    'booking_id' =>
-                    $id,
-
-                    'message' =>
-                    $e->getMessage(),
-                ]
-            );
+        } catch (\Throwable $e) {
+            Log::error('Assign driver error', [
+                'booking_id' => $id,
+                'message' => $e->getMessage(),
+            ]);
 
             return back()
                 ->withErrors([
-                    'error' =>
-                    'Gagal memperbarui driver pesanan.',
+                    'error' => 'Gagal memperbarui driver pesanan.',
                 ])
                 ->withInput();
         }
@@ -434,21 +391,18 @@ class BookingController extends Controller
         $booking =
             Booking::findOrFail($id);
 
-        if (
-            !in_array(
-                $booking->booking_status,
-                [
-                    'pending_payment',
-                    'delivered',
-                ],
-                true
-            )
-        ) {
-            return back()
-                ->withErrors([
-                    'error' =>
-                    'Booking tidak dapat dibatalkan pada status ini.',
-                ]);
+        if (!in_array(
+            $booking->booking_status,
+            [
+                'pending_payment',
+                'delivered',
+                'assigned',
+            ],
+            true
+        )) {
+            return back()->withErrors([
+                'error' => 'Booking tidak dapat dibatalkan pada status ini.',
+            ]);
         }
 
         $booking->booking_status =

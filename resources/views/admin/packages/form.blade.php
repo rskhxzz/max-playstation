@@ -145,16 +145,24 @@ $blockedEndTime = $package->blocked_end_time
 
                 <div class="col-12">
                     <div class="form-check">
-                        <input class="form-check-input"
-                            type="checkbox"
+                        <input
+                            type="hidden"
                             name="is_active"
-                            id="isActive"
-                            value="1"
-                            {{ old('is_active', $package->is_active ?? true) ? 'checked' : '' }}>
+                            value="0">
 
-                        <label class="form-check-label" for="isActive">
-                            Aktif
-                        </label>
+                        <div class="form-check">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                name="is_active"
+                                id="isActive"
+                                value="1"
+                                {{ old('is_active', $package->is_active ?? true) ? 'checked' : '' }}>
+
+                            <label class="form-check-label" for="isActive">
+                                Aktif
+                            </label>
+                        </div>
                     </div>
                 </div>
 

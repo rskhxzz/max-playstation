@@ -220,6 +220,7 @@ $isPickupDue = $booking->booking_status === 'arrived'
                                     type="radio"
                                     name="vehicle_type"
                                     value="personal"
+                                    {{ old('vehicle_type', $booking->vehicle_type) === 'personal' ? 'checked' : '' }}
                                     required>
 
                                 <span>
@@ -248,6 +249,7 @@ $isPickupDue = $booking->booking_status === 'arrived'
                                     type="radio"
                                     name="vehicle_type"
                                     value="company"
+                                    {{ old('vehicle_type', $booking->vehicle_type) === 'company' ? 'checked' : '' }}
                                     required>
 
                                 <span>
@@ -289,7 +291,11 @@ $isPickupDue = $booking->booking_status === 'arrived'
 
         @if(
         $isMyBooking
-        && $booking->booking_status === 'assigned'
+        && in_array(
+        $booking->booking_status,
+        ['assigned', 'delivered'],
+        true
+        )
         )
         <div class="card mb-3 border-primary">
             <div class="card-header">
@@ -320,6 +326,7 @@ $isPickupDue = $booking->booking_status === 'arrived'
                                     type="radio"
                                     name="vehicle_type"
                                     value="personal"
+                                    {{ old('vehicle_type', $booking->vehicle_type) === 'personal' ? 'checked' : '' }}
                                     required>
 
                                 <span>
@@ -348,6 +355,7 @@ $isPickupDue = $booking->booking_status === 'arrived'
                                     type="radio"
                                     name="vehicle_type"
                                     value="company"
+                                    {{ old('vehicle_type', $booking->vehicle_type) === 'company' ? 'checked' : '' }}
                                     required>
 
                                 <span>
