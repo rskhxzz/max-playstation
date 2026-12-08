@@ -35,7 +35,7 @@ class RentalPackageController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $data['is_active'] = $request->boolean('is_active', true);
+        $data['is_active'] = $request->boolean('is_active');
         $data['created_by'] = auth('admin')->id();
 
         RentalPackage::create($data);
@@ -67,7 +67,7 @@ class RentalPackageController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $data['is_active'] = $request->boolean('is_active', true);
+        $data['is_active'] = $request->boolean('is_active');
         $data['updated_by'] = auth('admin')->id();
 
         $package->update($data);

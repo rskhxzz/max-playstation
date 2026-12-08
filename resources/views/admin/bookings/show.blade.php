@@ -281,10 +281,11 @@
                 </div>
                 @endif
 
-                @if(
-                $booking->booking_status === 'delivered'
-                && !$booking->delivery_started_at
-                )
+                @if(in_array(
+                $booking->booking_status,
+                ['delivered', 'assigned'],
+                true
+                ))
                 <form
                     action="{{ route(
                             'admin.bookings.assign-driver',

@@ -191,6 +191,7 @@ class Booking extends Model
 
         return match ($this->booking_status) {
             'pending_payment' => 'Menunggu Pembayaran',
+            'assigned' => 'Ditugaskan',
             'on_delivery' => 'Sedang Diantar',
             'arrived' => 'Sudah Sampai',
             'completed' => 'Selesai',
@@ -222,6 +223,7 @@ class Booking extends Model
 
         return match ($this->booking_status) {
             'pending_payment' => 'warning',
+            'assigned' => 'warning',
             'arrived' => 'success',
             'on_delivery' => 'info',
             'completed' => 'primary',
