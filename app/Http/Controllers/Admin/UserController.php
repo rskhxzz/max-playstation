@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuthUser;
 use App\Models\AuthRole;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class UserController extends Controller
@@ -39,7 +40,7 @@ class UserController extends Controller
         ]);
 
         $data['id']         = (string) Str::uuid();
-        $data['password']   = \Hash::make($data['password']);
+        $data['password']   = Hash::make($data['password']);
         $data['active']     = $request->boolean('active', true);
         $data['created_by'] = auth('admin')->id();
         $data['is_deleted'] = false;
@@ -76,7 +77,7 @@ class UserController extends Controller
         $data = $request->validate($rules);
 
         if ($request->filled('password')) {
-            $data['password'] = \Hash::make($request->password);
+            $data['password'] = Hash::make($request->password);
         } else {
             unset($data['password']);
         }

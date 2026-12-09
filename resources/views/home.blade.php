@@ -17,46 +17,29 @@
                 </p>
 
                 <div class="d-flex flex-wrap gap-3">
-                    <a href="{{ route('booking.create') }}"
-                        class="btn btn-primary-custom btn-lg">
+                    <a href="{{ route('booking.create') }}" class="btn btn-hero btn-lg">
                         <i class="bi bi-cart3 me-2"></i>Pesan Sekarang
                     </a>
 
-                    <a href="#paket"
-                        class="btn btn-cyan-outline btn-lg">
+                    <a href="#paket" class="btn btn-hero-outline btn-lg">
                         <i class="bi bi-info-circle me-2"></i>Lihat Paket
                     </a>
                 </div>
 
                 <div class="d-flex gap-4 mt-4">
                     <div class="text-center">
-                        <div style="font-size:1.6rem;font-weight:800;color:var(--clr-cyan);">
-                            {{ $unitCount }}
-                        </div>
-
-                        <div style="font-size:0.78rem;color:rgba(255,255,255,0.6);">
-                            Unit PS4
-                        </div>
+                        <div class="hero-stat-value">{{ $unitCount }}</div>
+                        <div class="hero-stat-label">Unit PS4</div>
                     </div>
 
                     <div class="text-center">
-                        <div style="font-size:1.6rem;font-weight:800;color:var(--clr-cyan);">
-                            {{ $packages->count() }}
-                        </div>
-
-                        <div style="font-size:0.78rem;color:rgba(255,255,255,0.6);">
-                            Paket Sewa
-                        </div>
+                        <div class="hero-stat-value">{{ $packages->count() }}</div>
+                        <div class="hero-stat-label">Paket Sewa</div>
                     </div>
 
                     <div class="text-center">
-                        <div style="font-size:1.6rem;font-weight:800;color:var(--clr-cyan);">
-                            QRIS
-                        </div>
-
-                        <div style="font-size:0.78rem;color:rgba(255,255,255,0.6);">
-                            Pembayaran
-                        </div>
+                        <div class="hero-stat-value">QRIS</div>
+                        <div class="hero-stat-label">Pembayaran</div>
                     </div>
                 </div>
             </div>
@@ -80,22 +63,17 @@
 
         <div class="row justify-content-center g-4">
             @forelse($packages as $pkg)
-            <div class="col-md-4">
+            <div class="col-md-6 col-lg-4">
                 <div class="card package-card h-100">
                     <div class="card-body p-4 d-flex flex-column">
                         <div class="mb-2">
-                            <span class="badge text-bg-dark"
-                                style="background:var(--clr-dark)!important;">
-                                <i class="bi bi-clock me-1"
-                                    style="color:var(--clr-cyan);"></i>
-
-                                <span class="duration">
-                                    {{ $pkg->duration_hours }} Jam
-                                </span>
+                            <span class="package-duration">
+                                <i class="bi bi-clock"></i>
+                                {{ $pkg->duration_hours }} Jam
                             </span>
                         </div>
 
-                        <h5 class="fw-700 mb-1">
+                        <h5 class="fw-bold mb-1">
                             {{ $pkg->name }}
                         </h5>
 
@@ -110,10 +88,8 @@
                         @endif
 
                         @if($pkg->blocked_start_time && $pkg->blocked_end_time)
-                        <div class="alert alert-warning py-2 px-3 mt-auto mb-0"
-                            style="font-size:0.8rem;">
+                        <div class="alert alert-warning py-2 px-3 mt-auto mb-0" style="font-size:0.8rem;">
                             <i class="bi bi-exclamation-circle me-1"></i>
-
                             Tidak tersedia pukul
                             {{ substr($pkg->blocked_start_time, 0, 5) }}–{{ $pkg->blocked_end_time === '00:00:00' ? '24:00' : substr($pkg->blocked_end_time, 0, 5) }}
                         </div>
@@ -124,8 +100,7 @@
                         </div>
                         @endif
 
-                        <a href="{{ route('booking.create') }}?package={{ $pkg->id }}"
-                            class="btn btn-primary-custom w-100 mt-3">
+                        <a href="{{ route('booking.create') }}?package={{ $pkg->id }}" class="btn btn-primary-custom w-100 mt-3">
                             Pilih Paket Ini
                         </a>
                     </div>
@@ -133,9 +108,7 @@
             </div>
             @empty
             <div class="col-12 text-center text-muted">
-                <i class="bi bi-box-seam"
-                    style="font-size:3rem;opacity:0.3;"></i>
-
+                <i class="bi bi-box-seam" style="font-size:3rem;opacity:0.3;"></i>
                 <p>Paket belum tersedia.</p>
             </div>
             @endforelse
@@ -144,7 +117,7 @@
 </section>
 
 @if($faqs->count() > 0)
-<section class="py-5" style="background:#fff;">
+<section class="py-5" style="background:var(--mx-surface);">
     <div class="container">
         <div class="text-center mb-4">
             <div class="section-title">Pertanyaan Umum</div>
@@ -152,7 +125,7 @@
         </div>
 
         <div class="d-flex align-items-center gap-3 justify-content-center mb-3">
-            <button class="slider-btn" id="faqPrev">
+            <button type="button" class="slider-btn" id="faqPrev" aria-label="Sebelumnya">
                 <i class="bi bi-chevron-left"></i>
             </button>
 
@@ -160,7 +133,7 @@
                 Geser untuk melihat lebih banyak
             </span>
 
-            <button class="slider-btn" id="faqNext">
+            <button type="button" class="slider-btn" id="faqNext" aria-label="Berikutnya">
                 <i class="bi bi-chevron-right"></i>
             </button>
         </div>
@@ -170,9 +143,7 @@
                 @foreach($faqs as $faq)
                 <div class="faq-card">
                     <div class="faq-q">
-                        <i class="bi bi-question-circle me-2"
-                            style="color:var(--clr-magenta);"></i>
-
+                        <i class="bi bi-question-circle me-2"></i>
                         {{ $faq->question }}
                     </div>
 
@@ -215,20 +186,12 @@
         };
 
         btnNext?.addEventListener('click', () => {
-            position = Math.min(
-                position + cardWidth,
-                getMaxPosition()
-            );
-
+            position = Math.min(position + cardWidth, getMaxPosition());
             track.style.transform = `translateX(-${position}px)`;
         });
 
         btnPrev?.addEventListener('click', () => {
-            position = Math.max(
-                position - cardWidth,
-                0
-            );
-
+            position = Math.max(position - cardWidth, 0);
             track.style.transform = `translateX(-${position}px)`;
         });
 
